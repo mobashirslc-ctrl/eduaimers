@@ -1,0 +1,10 @@
+{
+  "description": "Helps Bangladeshi students find study abroad universities, compare eligibility and scholarships, calculate CGPA, and manage applications and counselling appointments.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
