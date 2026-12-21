@@ -6,7 +6,6 @@ import {
   type Uni as BaseUni, type Answers, type Booking
 } from './data'
 export type Uni = BaseUni & { logo?: string }
-
 export type SuccessStoryItem = {
   id: string
   name: string
@@ -14,21 +13,18 @@ export type SuccessStoryItem = {
   detail: string
   photo?: string
 }
-
 export type YouTubeChannelVideo = {
   id: string
   title: string
   youtubeId: string
   duration?: string
 }
-
 export type CareerRoleItem = {
   id: string
   title: string
   type: string
   summary: string
 }
-
 const paths: Record<string, string> = {
   pause: 'M9 5v14m6-14v14',
   arrow: 'M4 12h15m-6-6 6 6-6 6', left: 'M20 12H5m6-6-6 6 6 6', chevron: 'm9 6 6 6-6 6', down: 'm6 9 6 6 6-6',
@@ -52,7 +48,6 @@ const paths: Record<string, string> = {
   building: 'M3 21h18M5 21V8m5 13V8m4 13V8m5 13V8M2 8l10-5 10 5H2Z',
   plus: 'M12 5v14M5 12h14', star: 'm12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1 3-6Z'
 }
-
 function Icon({ name, size = 20, className = '' }: { name: string; size?: number; className?: string }) {
   return (
     <svg aria-hidden="true" className={`shrink-0 ${className}`} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
@@ -60,7 +55,6 @@ function Icon({ name, size = 20, className = '' }: { name: string; size?: number
     </svg>
   )
 }
-
 const wrap = 'mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12'
 const card = 'rounded-2xl border border-slate-200/80 bg-white shadow-[0_8px_30px_rgba(15,44,89,0.05)]'
 const control = 'min-h-12 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-ink placeholder:text-copy/80 focus:border-brand focus:outline-none'
@@ -73,7 +67,6 @@ const today = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 const niceDate = (day: string) => new Date(`${day}T12:00`).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })
-
 function Button({
   children, to, onClick, look = 'primary', icon, type = 'button', disabled = false
 }: {
@@ -91,7 +84,6 @@ function Button({
     ? <a className={cls} href={link(to)} onClick={onClick}>{content}</a>
     : <button className={cls} type={type} onClick={onClick} disabled={disabled}>{content}</button>
 }
-
 function IconButton({ icon, label, onClick }: { icon: string; label: string; onClick: () => void }) {
   return (
     <button aria-label={label} onClick={onClick} type="button" className="grid size-11 shrink-0 place-items-center rounded-full border border-slate-200 bg-white text-brand transition hover:bg-slate-50">
@@ -99,22 +91,26 @@ function IconButton({ icon, label, onClick }: { icon: string; label: string; onC
     </button>
   )
 }
-
 function Photo({ id, alt, className = '', eager = false }: { id: string; alt: string; className?: string; eager?: boolean }) {
   const [failed, setFailed] = useState(false)
   return failed
     ? <div role="img" aria-label={alt} className={`grid place-items-center rounded-2xl bg-gradient-to-br from-blue-100 to-slate-100 text-brand ${className}`}><Icon name="cap" size={54} /></div>
     : <img src={`/media/${id}.webp`} alt={alt} onError={() => setFailed(true)} loading={eager ? 'eager' : 'lazy'} className={`block rounded-2xl object-cover ${className}`} />
 }
-
+const LOGO_URL = 'https://res.cloudinary.com/ddziennkh/image/upload/v1794215144/Artboard_1_gwsk5n.png'
 function Logo() {
+  const [failed, setFailed] = useState(false)
   return (
     <a href={link('home')} aria-label="Eduaimers home" className="flex min-h-11 shrink-0 items-center">
-      <img src="/media/eduaimers.webp" alt="Eduaimers — Pathway to right goals…" className="w-[138px] lg:w-[152px]" />
+      <img
+        src={failed ? '/media/eduaimers.webp' : LOGO_URL}
+        alt="Eduaimers — Pathway to right goals…"
+        onError={() => setFailed(true)}
+        className="w-[138px] object-contain lg:w-[152px]"
+      />
     </a>
   )
 }
-
 function Badge({ children, tone = 'blue' }: { children: ReactNode; tone?: 'blue' | 'orange' | 'green' }) {
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
@@ -124,7 +120,6 @@ function Badge({ children, tone = 'blue' }: { children: ReactNode; tone?: 'blue'
     }`}>{children}</span>
   )
 }
-
 function Glyph({ icon, tone = 'blue' }: { icon: string; tone?: 'blue' | 'orange' }) {
   return (
     <span className={`grid size-12 shrink-0 place-items-center rounded-2xl ${
@@ -132,11 +127,9 @@ function Glyph({ icon, tone = 'blue' }: { icon: string; tone?: 'blue' | 'orange'
     }`}><Icon name={icon} size={23} /></span>
   )
 }
-
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return <label className="grid gap-2 text-sm font-semibold text-ink">{label}{children}</label>
 }
-
 function Select({ value, onChange, options, placeholder, label }: { value: string; onChange: (v: string) => void; options: string[]; placeholder?: string; label?: string }) {
   return (
     <select className={control} aria-label={label} value={value} onChange={e => onChange(e.target.value)}>
@@ -145,11 +138,9 @@ function Select({ value, onChange, options, placeholder, label }: { value: strin
     </select>
   )
 }
-
 function Eyebrow({ children }: { children: ReactNode }) {
   return <div className="inline-flex items-center gap-2 text-xs font-bold tracking-[.16em] text-brand uppercase"><span className="size-1.5 rounded-full bg-brand" />{children}</div>
 }
-
 function Section({ tag, title, description, children, tinted = false, id }: { tag: string; title: string; description?: string; children: ReactNode; tinted?: boolean; id?: string }) {
   return (
     <section id={id} className={`py-16 sm:py-20 ${tinted ? 'bg-slate-50/80' : 'bg-white'}`}>
@@ -164,7 +155,6 @@ function Section({ tag, title, description, children, tinted = false, id }: { ta
     </section>
   )
 }
-
 function Intro({ tag, title, children }: { tag: string; title: string; children?: ReactNode }) {
   return (
     <div className="border-b border-slate-200 bg-slate-50 py-11 sm:py-14">
@@ -176,7 +166,6 @@ function Intro({ tag, title, children }: { tag: string; title: string; children?
     </div>
   )
 }
-
 const nav = [
   ['Home', 'home'],
   ['Universities', 'universities'],
@@ -187,7 +176,6 @@ const nav = [
   ['About', 'about'],
   ['Contact', 'contact'],
 ]
-
 function Header({ page }: { page: string }) {
   const [open, setOpen] = useState(false), [tools, setTools] = useState(false)
   const toolMenu = useRef<HTMLDivElement>(null)
@@ -244,7 +232,6 @@ function Header({ page }: { page: string }) {
     </header>
   )
 }
-
 function Footer() {
   return (
     <footer className="border-t border-slate-200 bg-[#f2f6fb]">
@@ -274,7 +261,6 @@ function Footer() {
     </footer>
   )
 }
-
 function QuickMatch({ onMatch }: { onMatch: (a: Answers) => void }) {
   const [a, setA] = useState<Answers>({})
   return (
@@ -296,7 +282,6 @@ function QuickMatch({ onMatch }: { onMatch: (a: Answers) => void }) {
     </div>
   )
 }
-
 const ACCREDITED_LOGOS = [
   { id: 'bc-1', name: 'British Council', src: '/logos/british-council.svg', mark: 'BC', tone: 'text-[#0f62fe]' },
   { id: 'nz-1', name: 'New Zealand Education', src: '/logos/nz-education.svg', mark: 'NZ', tone: 'text-slate-900' },
@@ -305,14 +290,12 @@ const ACCREDITED_LOGOS = [
   { id: 'ccea-2', name: 'CCEA', src: '/logos/ccea.png', mark: 'CCEA', tone: 'text-[#0f2c59]' },
   { id: 'uni-1', name: 'Uni Agents', src: '/logos/uni-agents.png', mark: 'U', tone: 'text-[#0f2c59]' },
 ] as const
-
 const AFFILIATED_LOGOS = [
   { id: 'wittenborg', name: 'Wittenborg University of Applied Sciences', src: '/logos/wittenborg.png', mark: 'W' },
   { id: 'ufv', name: 'University of the Fraser Valley', src: '/logos/ufv.png', mark: 'UFV' },
   { id: 'iau', name: 'International American University', src: '/logos/iau.png', mark: 'IAU' },
   { id: 'mahsa', name: 'MAHSA University', src: '/logos/mahsa.png', mark: 'MAHSA' },
 ] as const
-
 function SmartLogo({
   src,
   alt,
@@ -332,7 +315,6 @@ function SmartLogo({
   }
   return <img src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} className={imgClass} />
 }
-
 function AccreditationsStrip() {
   return (
     <section className="border-b border-slate-200/70 bg-white py-11">
@@ -351,7 +333,6 @@ function AccreditationsStrip() {
     </section>
   )
 }
-
 function Crest({ u }: { u: Uni }) {
   if (u.logo) {
     return (
@@ -362,7 +343,6 @@ function Crest({ u }: { u: Uni }) {
   }
   return <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#edf5ff] text-brand"><Icon name={u.crest} size={23} /></span>
 }
-
 function Marquee({ items }: { items: Uni[] }) {
   const [paused, setPaused] = useState(false)
   const adminLogoCards = items.filter(u => Boolean(u.logo)).map(u => ({
@@ -401,7 +381,6 @@ function Marquee({ items }: { items: Uni[] }) {
     </div>
   )
 }
-
 function Carousel({ children, label }: { children: ReactNode; label: string }) {
   const track = useRef<HTMLDivElement>(null)
   const slide = (d: number) => {
@@ -418,7 +397,6 @@ function Carousel({ children, label }: { children: ReactNode; label: string }) {
     </div>
   )
 }
-
 const DESTINATION_SLIDES = [
   { name: 'Sweden', file: 'images (5).jfif', alt: 'Stockholm waterfront and historic buildings in Sweden' },
   { name: 'Denmark', file: 'images (6).jfif', alt: 'Copenhagen harbourfront and buildings in Denmark' },
@@ -436,7 +414,6 @@ const DESTINATION_SLIDES = [
   { name: 'Australia', file: 'images (18).jfif', alt: 'Students with Australian flag on campus' },
   { name: 'New Zealand', file: 'images (19).jfif', alt: 'Harbour and skyline at dusk in New Zealand' },
 ] as const
-
 function Destinations({ choose }: { choose: (country: string) => void }) {
   const track = useRef<HTMLDivElement>(null)
   const [paused, setPaused] = useState(false)
@@ -476,7 +453,6 @@ function Destinations({ choose }: { choose: (country: string) => void }) {
     </div>
   )
 }
-
 function Services() {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -490,7 +466,6 @@ function Services() {
     </div>
   )
 }
-
 const steps = ['Take a free assessment', 'Get matched with universities', 'Choose a university and apply', 'Visit our office or book counselling']
 function HowItWorks() {
   return (
@@ -507,13 +482,11 @@ function HowItWorks() {
     </div>
   )
 }
-
 const DEFAULT_SUCCESS_STORIES: SuccessStoryItem[] = [
   { id: 'story-1', name: 'Raghib Hasan', outcome: 'Offer & Visa Approved', detail: 'Structured SOP, university shortlisting, and complete documentation support.', photo: '/journey/images (15).jfif' },
   { id: 'story-2', name: 'Minhaj Muktadir Islam Mridul', outcome: 'Admission Confirmed', detail: 'End-to-end file review, financial checklist guidance, and timeline tracking.', photo: '/journey/images (16).jfif' },
   { id: 'story-3', name: 'Alamin Hossain', outcome: 'Study Permit Granted', detail: 'Targeted counseling and embassy-ready submission preparation.', photo: '/journey/images (18).jfif' },
 ]
-
 function SuccessStoriesSection({ items }: { items?: SuccessStoryItem[] }) {
   const stories = items && items.length > 0 ? items : DEFAULT_SUCCESS_STORIES
   return (
@@ -539,13 +512,11 @@ function SuccessStoriesSection({ items }: { items?: SuccessStoryItem[] }) {
     </Section>
   )
 }
-
 const DEFAULT_YT_VIDEOS: YouTubeChannelVideo[] = [
   { id: 'yt-1', title: 'Eduaimers Office Tour & Counseling Process (Shyamoli, Dhaka)', youtubeId: 'dQw4w9WgXcQ', duration: '04:15' },
   { id: 'yt-2', title: 'SOP & Visa Checklist Guide for International Students', youtubeId: 'ysz5S6PUM-U', duration: '07:40' },
   { id: 'yt-3', title: 'Student Q&A: Admissions, Tuition & Intake Planning', youtubeId: 'jNQXAC9IVRw', duration: '05:20' },
 ]
-
 function YouTubeDesktopShowcase({ channelUrl = 'https://www.youtube.com/@eduaimers', videos }: { channelUrl?: string; videos?: YouTubeChannelVideo[] }) {
   const list = videos && videos.length > 0 ? videos : DEFAULT_YT_VIDEOS
   const [activeId, setActiveId] = useState(list[0].id)
@@ -607,13 +578,11 @@ function YouTubeDesktopShowcase({ channelUrl = 'https://www.youtube.com/@eduaime
     </Section>
   )
 }
-
 const DEFAULT_CAREER_ROLES: CareerRoleItem[] = [
   { id: 'role-1', title: 'Student Admission Counselor', type: 'Full-time · Shyamoli, Dhaka', summary: 'Guide applicants across UK, Canada, Europe, and Asia profiles, university matching, and application tracking.' },
   { id: 'role-2', title: 'SOP & Visa Documentation Specialist', type: 'Full-time · Shyamoli, Dhaka', summary: 'Draft tailored Statements of Purpose and review financial, academic, and embassy checklists with counselors.' },
   { id: 'role-3', title: 'Digital Marketing & Counselor Ops Executive', type: 'Hybrid · Dhaka', summary: 'Coordinate campaign leads, office visit bookings, and counselor onboarding workflows.' },
 ]
-
 function CareerSection({ roles = DEFAULT_CAREER_ROLES, onApply }: { roles?: CareerRoleItem[]; onApply?: (role: string) => void }) {
   return (
     <Section tinted id="careers" tag="Careers" title="Build your career at Eduaimers" description="Join our team at House-12, 2nd Floor, Ring Road, Shyamoli, Dhaka-1207 (beside DPRC Hospital).">
@@ -645,13 +614,44 @@ function CareerSection({ roles = DEFAULT_CAREER_ROLES, onApply }: { roles?: Care
     </Section>
   )
 }
-
 const HERO_VIDEOS = [
-  { id: 'video-1', label: 'Flight takeoff', sources: ['/media/video_1.mp4', '/media/12254088_3840_2160_60fps.mp4', '/media/journey/takeoff.mp4'], poster: '/media/journey/takeoff.webp' },
-  { id: 'video-2', label: 'Graduation celebration', sources: ['/media/video_2.mp4', '/media/12100441_3364_1440_30fps.mp4', '/media/journey/graduation.mp4'], poster: '/media/journey/graduation.webp' },
-  { id: 'video-3', label: 'Campus students', sources: ['/media/video_3.mp4', '/media/7683402-hd_1920_1080_30fps.mp4', '/media/journey/campus.mp4'], poster: '/media/journey/campus.webp' },
+  {
+    id: 'video-1',
+    label: 'Flight takeoff',
+    sources: [
+      'https://res.cloudinary.com/ddziennkh/video/upload/v1797858404/video_1.mp4_o0xrof.mp4',
+      '/media/video_1.mp4',
+    ],
+    poster: '/media/journey/takeoff.webp',
+  },
+  {
+    id: 'video-2',
+    label: 'Graduation celebration',
+    sources: [
+      'https://res.cloudinary.com/ddziennkh/video/upload/v1797858395/video_2.mp4_iufpez.mp4',
+      '/media/video_2.mp4',
+    ],
+    poster: '/media/journey/graduation.webp',
+  },
+  {
+    id: 'video-3',
+    label: 'Campus students',
+    sources: [
+      'https://res.cloudinary.com/ddziennkh/video/upload/v1797858402/video_3.mp4_ms6xnq.mp4',
+      '/media/video_3.mp4',
+    ],
+    poster: '/media/journey/campus.webp',
+  },
+  {
+    id: 'video-4',
+    label: 'Campus showcase',
+    sources: [
+      'https://res.cloudinary.com/ddziennkh/video/upload/v1797858397/16575286_2160_3840_24fps_e45xx4.mp4',
+      '/media/12254088_3840_2160_60fps.mp4',
+    ],
+    poster: '/media/journey/campus.webp',
+  },
 ] as const
-
 function FullHeroVideo() {
   const [active, setActive] = useState(0)
   const [sourceIdx, setSourceIdx] = useState(0)
@@ -688,7 +688,6 @@ function FullHeroVideo() {
     </section>
   )
 }
-
 const events = [['Study in Canada: Application Clinic', 'Dhaka office', 9], ['Scholarships & Funding Webinar', 'Online webinar', 16], ['Meet Your University Counsellor', 'Chattogram office', 25]] as const
 function eventDate(days: number) { const d = new Date(); d.setDate(d.getDate() + days); return d }
 function Events({ register }: { register: (title: string) => void }) {
@@ -711,7 +710,6 @@ function Events({ register }: { register: (title: string) => void }) {
     </div>
   )
 }
-
 function Reviews() {
   return (
     <Carousel label="reviews">
@@ -728,7 +726,6 @@ function Reviews() {
     </Carousel>
   )
 }
-
 function Home({
   unis, stories, ytVideos, onMatch, choose, register, partner
 }: {
@@ -798,18 +795,15 @@ function Home({
     </>
   )
 }
-
 const questions = ['Where would you like to study?', 'What level are you applying for?', 'What would you like to study?', 'What is your latest CGPA or percentage?', 'Have you taken an English test?', 'What is your yearly tuition budget?', 'When would you like to start?', 'How can we reach you?']
 const questionLabels = ['Country', 'Study level', 'Subject', 'Academic result', 'English test', 'Budget', 'Intake', 'Contact details']
 const budgets = ['$10,000', '$15,000', '$20,000', '$25,000', '$30,000', 'Flexible']
 const scales = ['4.0', '5.0', '10', 'Percentage']
 const scaleMax = (scale: string) => scale === 'Percentage' ? 100 : Number(scale)
 const questionKeys = ['country', 'level', 'subject', 'grade', 'test', 'budget', 'intake'] as const
-
 function Progress({ value, label }: { value: number; label: string }) {
   return <div role="progressbar" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={100} className="h-2.5 overflow-hidden rounded-full bg-[#e6f0fb]"><div className="h-full rounded-full bg-brand transition-[width] duration-700" style={{ width: `${value}%` }} /></div>
 }
-
 function Assessment({ a, setA, start, onFinish }: { a: Answers; setA: (a: Answers) => void; start: number | null; onFinish: () => void }) {
   const [step, setStep] = useState(start ?? 0)
   const put = (key: keyof Answers, val: string) => setA({ ...a, [key]: val, ...(key === 'test' ? { english: '' } : {}) })
@@ -876,7 +870,6 @@ function Assessment({ a, setA, start, onFinish }: { a: Answers; setA: (a: Answer
     </div>
   )
 }
-
 const courseName = (subject: string, level?: string) => `${level?.includes('PG') ? 'Master’s' : 'Bachelor’s'} in ${subject}`
 function UniversityCard({ u, a, suggested = false, saved = false, onSave }: { u: Uni; a: Answers; suggested?: boolean; saved?: boolean; onSave?: (id: string) => void }) {
   const relevant = a.subject && u.subjects.includes(a.subject) ? a.subject : u.subjects[0]
@@ -903,7 +896,6 @@ function UniversityCard({ u, a, suggested = false, saved = false, onSave }: { u:
     </article>
   )
 }
-
 function Directory({ unis, suggested = false, a, saved, onSave, edit, initialCountry }: { unis: Uni[]; suggested?: boolean; a: Answers; saved: string[]; onSave: (id: string) => void; edit: (step: number) => void; initialCountry: string }) {
   const [query, setQuery] = useState(''), [sort, setSort] = useState(suggested ? 'Best match' : 'Name A–Z'), [country, setCountry] = useState(initialCountry), [level, setLevel] = useState(''), [subject, setSubject] = useState(''), [intake, setIntake] = useState(''), [cap, setCap] = useState(30000), [scholar, setScholar] = useState(false), [page, setPage] = useState(1)
   const update = (setter: (v: string) => void) => (v: string) => { setter(v); setPage(1) }
@@ -953,7 +945,6 @@ function Directory({ unis, suggested = false, a, saved, onSave, edit, initialCou
     </>
   )
 }
-
 function Checklist() { return <ul className="grid gap-2.5">{docs.map(d => <li key={d} className="flex items-start gap-2 text-sm"><Icon name="check" size={17} className="text-brand" />{d}</li>)}</ul> }
 function Tabs({ items, value, onChange, label }: { items: string[]; value: string; onChange: (s: string) => void; label: string }) {
   return (
@@ -962,7 +953,6 @@ function Tabs({ items, value, onChange, label }: { items: string[]; value: strin
     </div>
   )
 }
-
 function Detail({ u, a, apply }: { u: Uni; a: Answers; apply: (u: Uni, course: string) => void }) {
   const items = ['Overview', 'Requirements', 'Courses', 'Intakes', 'Tuition and Scholarships']
   const [tab, setTab] = useState(items[0])
@@ -999,7 +989,6 @@ function Detail({ u, a, apply }: { u: Uni; a: Answers; apply: (u: Uni, course: s
     </>
   )
 }
-
 const times = ['10:00 AM', '11:30 AM', '1:00 PM', '2:30 PM', '4:00 PM']
 function Office({ u, course, a, old, confirm }: { u: Uni; course: string; a: Answers; old: Booking | null; confirm: (b: Booking) => void }) {
   const [office, setOffice] = useState(old?.office || offices[0].name), [date, setDate] = useState(old?.date || ''), [time, setTime] = useState(old?.time || ''), [phone, setPhone] = useState(old?.phone || a.phone || '')
@@ -1026,7 +1015,6 @@ function Office({ u, course, a, old, confirm }: { u: Uni; course: string; a: Ans
     </>
   )
 }
-
 function Confirmation({ b }: { b: Booking | null }) {
   if (!b) return <Empty title="No appointment in this session" to="assessment" action="Start an assessment" />
   const u = universities.find(u => u.id === b.uni) || universities[0]
@@ -1042,11 +1030,9 @@ function Confirmation({ b }: { b: Booking | null }) {
     </div>
   )
 }
-
 function Empty({ title, to, action }: { title: string; to: string; action: string }) {
   return <div className={`${wrap} min-h-[45vh] py-10`}><div className={`${card} grid justify-items-start gap-4 p-6`}><h1 className="text-3xl font-bold text-ink">{title}</h1><Button to={to} icon="arrow">{action}</Button></div></div>
 }
-
 type GradeRow = { id: number; subject: string; credit: string; grade: string; semester: string }
 function Calculator({ useResult }: { useResult: (g: string, s: string) => void }) {
   const [scale, setScale] = useState('4.0'), [rows, setRows] = useState<GradeRow[]>([{ id: 1, subject: '', credit: '3', grade: '', semester: '1' }]), [result, setResult] = useState<number | null>(null)
@@ -1079,7 +1065,6 @@ function Calculator({ useResult }: { useResult: (g: string, s: string) => void }
     </>
   )
 }
-
 type Profile = { name: string; email: string; phone: string }
 function Dashboard({ a, b, saved, onSave, profile, selected, completed }: { a: Answers; b: Booking | null; saved: string[]; onSave: (id: string) => void; profile: Profile; selected: { uni: string; course: string } | null; completed: boolean }) {
   const u = universities.find(u => u.id === (b?.uni || selected?.uni))
@@ -1099,7 +1084,6 @@ function Dashboard({ a, b, saved, onSave, profile, selected, completed }: { a: A
     </>
   )
 }
-
 function Auth({ signUp = false, login }: { signUp?: boolean; login: (p: Profile) => void }) {
   const [name, setName] = useState(''), [email, setEmail] = useState(''), [phone, setPhone] = useState(''), [password, setPassword] = useState('')
   return (
@@ -1117,7 +1101,6 @@ function Auth({ signUp = false, login }: { signUp?: boolean; login: (p: Profile)
     </div>
   )
 }
-
 function Contact({ partner = false, chat }: { partner?: boolean; chat: () => void }) {
   const [sent, setSent] = useState(false)
   return (
@@ -1136,7 +1119,6 @@ function Contact({ partner = false, chat }: { partner?: boolean; chat: () => voi
     </>
   )
 }
-
 function Modal({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => { const el = ref.current; el?.showModal(); return () => el?.close() }, [])
@@ -1147,9 +1129,7 @@ function Modal({ title, close, children }: { title: string; close: () => void; c
     </dialog>
   )
 }
-
 const readRoute = () => window.location.hash.replace(/^#\/?/, '').replace(/\/$/, '') || 'home'
-
 export default function App() {
   const [route, setRoute] = useState(readRoute)
   const [unis, setUnis] = useState<Uni[]>(universities as Uni[])
@@ -1164,7 +1144,6 @@ export default function App() {
   const [completed, setCompleted] = useState(false)
   const [profile, setProfile] = useState<Profile>({ name: '', email: '', phone: '' })
   const [modal, setModal] = useState<{ kind: 'event' | 'chat'; title: string } | null>(null)
-
   const addUniversityWithLogo = (newUni: Uni) => setUnis(prev => [newUni, ...prev])
   const updateSuccessStoryPhoto = (id: string, photo: string) =>
     setStories(prev => prev.map(s => (s.id === id ? { ...s, photo } : s)))
@@ -1172,17 +1151,14 @@ export default function App() {
   void addUniversityWithLogo
   void updateSuccessStoryPhoto
   void setYouTubeChannelVideos
-
   useEffect(() => {
     const move = () => { setRoute(readRoute()); setModal(null); window.scrollTo(0, 0) }
     window.addEventListener('hashchange', move)
     return () => window.removeEventListener('hashchange', move)
   }, [])
-
   const [page, id] = route.split('/')
   const activeUni = unis.find(u => u.id === (page === 'university' ? id : selected?.uni))
   const save = (uid: string) => setSaved(prev => prev.includes(uid) ? prev.filter(p => p !== uid) : [...prev, uid])
-
   let content: ReactNode
   switch (page) {
     case 'home':
@@ -1236,7 +1212,6 @@ export default function App() {
     default:
       content = <Empty title="Page not found" to="home" action="Back to home" />
   }
-
   return (
     <>
       <Header page={page} />
