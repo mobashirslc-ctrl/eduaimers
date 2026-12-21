@@ -78,7 +78,7 @@ function Button({
     text: 'text-brand hover:bg-slate-100',
     blue: 'bg-[#0f2c59] text-white hover:bg-[#173f7d]'
   }
-  const cls = `group inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-center text-sm font-semibold leading-snug transition active:scale-95 disabled:pointer-events-none disabled:opacity-50 ${style[look]}`
+  const cls = `group inline-flex min-h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-center text-sm font-semibold leading-snug transition active:scale-95 disabled:pointer-events-none disabled:opacity-50 ${style[look]}`
   const content = <>{children}{icon && <Icon name={icon} size={17} className="transition-transform group-hover:translate-x-0.5" />}</>
   return to
     ? <a className={cls} href={link(to)} onClick={onClick}>{content}</a>
@@ -97,20 +97,21 @@ function Photo({ id, alt, className = '', eager = false }: { id: string; alt: st
     ? <div role="img" aria-label={alt} className={`grid place-items-center rounded-2xl bg-gradient-to-br from-blue-100 to-slate-100 text-brand ${className}`}><Icon name="cap" size={54} /></div>
     : <img src={`/media/${id}.webp`} alt={alt} onError={() => setFailed(true)} loading={eager ? 'eager' : 'lazy'} className={`block rounded-2xl object-cover ${className}`} />
 }
-const LOGO_URL = 'https://res.cloudinary.com/ddziennkh/image/upload/v1794215144/Artboard_1_gwsk5n.png'
+const LOGO_URL = 'https://res.cloudinary.com/ddziennkh/image/upload/e_trim:10,f_auto,q_auto/v1794215144/Artboard_1_gwsk5n.png'
+
 function Logo() {
   const [failed, setFailed] = useState(false)
   return (
     <a
       href={link('home')}
       aria-label="Eduaimers home"
-      className="flex h-[64px] w-[195px] shrink-0 items-center justify-start lg:w-[220px]"
+      className="flex h-12 shrink-0 items-center"
     >
       <img
         src={failed ? '/media/eduaimers.webp' : LOGO_URL}
         alt="Eduaimers — Pathway to right goals…"
         onError={() => setFailed(true)}
-        className="h-full w-full object-contain object-left"
+        className="h-10 w-auto object-contain sm:h-11 lg:h-12"
       />
     </a>
   )
@@ -659,57 +660,51 @@ const HERO_VIDEOS = [
 
 function FullHeroVideo() {
   const [active, setActive] = useState(0)
-  const [sourceIdx, setSourceIdx] = useState(0)
-  const [allFailed, setAllFailed] = useState(false)
-  const videoRef = useRef<HTMLVideoElement>(null)
-  const current = HERO_VIDEOS[active]
-  const src = current.sources[sourceIdx]
+  const videoRefs = useRef<(HTMLVideoElement | null)[]>([])
+
+  useEffect(() => {
+    videoRefs.current.forEach((el, idx) => {
+      if (!el) return
+      if (idx === active) {
+        el.currentTime = 0
+        el.muted = true
+        el.defaultMuted = true
+        el.playsInline = true
+        const p = el.play()
+        if (p && typeof p.catch === 'function') p.catch(() => {})
+      } else {
+        el.pause()
+      }
+    })
+  }, [active])
+
   const goNext = () => {
-    setSourceIdx(0)
-    setAllFailed(false)
     setActive(prev => (prev + 1) % HERO_VIDEOS.length)
   }
-  useEffect(() => {
-    setSourceIdx(0)
-    setAllFailed(false)
-  }, [active])
-  useEffect(() => {
-    const el = videoRef.current
-    if (!el || allFailed) return
-    el.muted = true
-    el.defaultMuted = true
-    el.playsInline = true
-    const p = el.play()
-    if (p && typeof p.catch === 'function') p.catch(() => {})
-  }, [active, sourceIdx, allFailed])
-  const handleVideoError = () => {
-    if (sourceIdx + 1 < current.sources.length) setSourceIdx(prev => prev + 1)
-    else setAllFailed(true)
-  }
+
   return (
     <section aria-label="Hero video slideshow" className="relative w-full overflow-hidden bg-[#091a30]">
       <div className="relative h-[430px] w-full sm:h-[540px] lg:h-[640px]">
-        {!allFailed && (
-          <video
-            key={`${current.id}-${sourceIdx}`}
-            ref={videoRef}
-            src={src}
-            aria-label={current.label}
-            muted
-            playsInline
-            autoPlay
-            preload="auto"
-            onEnded={goNext}
-            onError={handleVideoError}
-            className="h-full w-full object-cover"
-          />
-        )}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#091a30]/35 via-transparent to-[#091a30]/45" />
-        {allFailed && (
-          <div className="relative z-10 flex h-full items-center justify-center px-6 text-center text-sm text-white/80">
-            Video files not found in <code className="mx-1 rounded bg-white/10 px-2 py-0.5">public/media/</code>.
-          </div>
-        )}
+        {HERO_VIDEOS.map((vid, idx) => {
+          const isActive = idx === active
+          return (
+            <video
+              key={vid.id}
+              ref={el => { videoRefs.current[idx] = el }}
+              src={vid.sources[0]}
+              aria-label={vid.label}
+              muted
+              playsInline
+              autoPlay={isActive}
+              preload="auto"
+              onEnded={isActive ? goNext : undefined}
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
+                isActive ? 'z-10 opacity-100' : 'z-0 opacity-0 pointer-events-none'
+              }`}
+            />
+          )
+        })}
+        <div className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-b from-[#091a30]/30 via-transparent to-[#091a30]/40" />
       </div>
     </section>
   )
