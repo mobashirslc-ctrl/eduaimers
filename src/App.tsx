@@ -101,12 +101,12 @@ const LOGO_URL = 'https://res.cloudinary.com/ddziennkh/image/upload/v1794215144/
 function Logo() {
   const [failed, setFailed] = useState(false)
   return (
-    <a href={link('home')} aria-label="Eduaimers home" className="flex min-h-11 shrink-0 items-center">
+    <a href={link('home')} aria-label="Eduaimers home" className="flex h-12 shrink-0 items-center overflow-hidden">
       <img
         src={failed ? '/media/eduaimers.webp' : LOGO_URL}
         alt="Eduaimers — Pathway to right goals…"
         onError={() => setFailed(true)}
-        className="w-[138px] object-contain lg:w-[152px]"
+        className="h-11 w-auto max-w-[165px] scale-125 object-contain object-center"
       />
     </a>
   )
@@ -619,52 +619,66 @@ const HERO_VIDEOS = [
     id: 'video-1',
     label: 'Flight takeoff',
     sources: [
+      'https://res.cloudinary.com/ddziennkh/video/upload/q_auto,f_auto/v1797858404/video_1.mp4_o0xrof.mp4',
       'https://res.cloudinary.com/ddziennkh/video/upload/v1797858404/video_1.mp4_o0xrof.mp4',
-      '/media/video_1.mp4',
     ],
-    poster: '/media/journey/takeoff.webp',
+    poster: LOGO_URL,
   },
   {
     id: 'video-2',
     label: 'Graduation celebration',
     sources: [
+      'https://res.cloudinary.com/ddziennkh/video/upload/q_auto,f_auto/v1797858395/video_2.mp4_iufpez.mp4',
       'https://res.cloudinary.com/ddziennkh/video/upload/v1797858395/video_2.mp4_iufpez.mp4',
-      '/media/video_2.mp4',
     ],
-    poster: '/media/journey/graduation.webp',
+    poster: LOGO_URL,
   },
   {
     id: 'video-3',
     label: 'Campus students',
     sources: [
+      'https://res.cloudinary.com/ddziennkh/video/upload/q_auto,f_auto/v1797858402/video_3.mp4_ms6xnq.mp4',
       'https://res.cloudinary.com/ddziennkh/video/upload/v1797858402/video_3.mp4_ms6xnq.mp4',
-      '/media/video_3.mp4',
     ],
-    poster: '/media/journey/campus.webp',
+    poster: LOGO_URL,
   },
   {
     id: 'video-4',
     label: 'Campus showcase',
     sources: [
+      'https://res.cloudinary.com/ddziennkh/video/upload/q_auto,f_auto,w_1280/v1797858397/16575286_2160_3840_24fps_e45xx4.mp4',
       'https://res.cloudinary.com/ddziennkh/video/upload/v1797858397/16575286_2160_3840_24fps_e45xx4.mp4',
-      '/media/12254088_3840_2160_60fps.mp4',
     ],
-    poster: '/media/journey/campus.webp',
+    poster: LOGO_URL,
   },
 ] as const
+
 function FullHeroVideo() {
   const [active, setActive] = useState(0)
   const [sourceIdx, setSourceIdx] = useState(0)
   const [allFailed, setAllFailed] = useState(false)
+  const [ready, setReady] = useState(false)
   const videoRef = useRef<HTMLVideoElement>(null)
   const current = HERO_VIDEOS[active]
   const src = current.sources[sourceIdx]
-  const goNext = () => { setSourceIdx(0); setAllFailed(false); setActive(prev => (prev + 1) % HERO_VIDEOS.length) }
-  useEffect(() => { setSourceIdx(0); setAllFailed(false) }, [active])
+  const goNext = () => {
+    setSourceIdx(0)
+    setAllFailed(false)
+    setReady(false)
+    setActive(prev => (prev + 1) % HERO_VIDEOS.length)
+  }
+  useEffect(() => {
+    setSourceIdx(0)
+    setAllFailed(false)
+    setReady(false)
+  }, [active])
   useEffect(() => {
     const el = videoRef.current
     if (!el || allFailed) return
-    el.muted = true; el.defaultMuted = true; el.playsInline = true; el.load()
+    el.muted = true
+    el.defaultMuted = true
+    el.playsInline = true
+    el.load()
     const p = el.play()
     if (p && typeof p.catch === 'function') p.catch(() => {})
   }, [active, sourceIdx, allFailed])
@@ -676,7 +690,28 @@ function FullHeroVideo() {
     <section aria-label="Hero video slideshow" className="relative w-full overflow-hidden bg-[#091a30]">
       <div className="relative h-[430px] w-full sm:h-[540px] lg:h-[640px]">
         {!allFailed && (
-          <video key={`${current.id}-${sourceIdx}`} ref={videoRef} src={src} poster={current.poster} aria-label={current.label} muted playsInline autoPlay preload="auto" onEnded={goNext} onError={handleVideoError} className="h-full w-full object-cover" />
+          <video
+            key={`${current.id}-${sourceIdx}`}
+            ref={videoRef}
+            src={src}
+            aria-label={current.label}
+            muted
+            playsInline
+            autoPlay
+            preload="auto"
+            onCanPlay={() => setReady(true)}
+            onPlaying={() => setReady(true)}
+            onWaiting={() => setReady(false)}
+            onEnded={goNext}
+            onError={handleVideoError}
+            className={`h-full w-full object-cover transition-opacity duration-300 ${ready ? 'opacity-100' : 'opacity-0'}`}
+          />
+        )}
+        {!ready && !allFailed && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#091a30] text-white/85">
+            <span className="size-9 animate-spin rounded-full border-2 border-white/25 border-t-white" />
+            <span className="text-xs font-medium tracking-wide">Loading video…</span>
+          </div>
         )}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#091a30]/35 via-transparent to-[#091a30]/45" />
         {allFailed && (
