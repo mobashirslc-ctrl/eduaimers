@@ -101,12 +101,16 @@ const LOGO_URL = 'https://res.cloudinary.com/ddziennkh/image/upload/v1794215144/
 function Logo() {
   const [failed, setFailed] = useState(false)
   return (
-    <a href={link('home')} aria-label="Eduaimers home" className="flex h-12 shrink-0 items-center overflow-hidden">
+    <a
+      href={link('home')}
+      aria-label="Eduaimers home"
+      className="flex h-[64px] w-[195px] shrink-0 items-center justify-start lg:w-[220px]"
+    >
       <img
         src={failed ? '/media/eduaimers.webp' : LOGO_URL}
         alt="Eduaimers — Pathway to right goals…"
         onError={() => setFailed(true)}
-        className="h-11 w-auto max-w-[165px] scale-125 object-contain object-center"
+        className="h-full w-full object-contain object-left"
       />
     </a>
   )
@@ -657,20 +661,17 @@ function FullHeroVideo() {
   const [active, setActive] = useState(0)
   const [sourceIdx, setSourceIdx] = useState(0)
   const [allFailed, setAllFailed] = useState(false)
-  const [ready, setReady] = useState(false)
   const videoRef = useRef<HTMLVideoElement>(null)
   const current = HERO_VIDEOS[active]
   const src = current.sources[sourceIdx]
   const goNext = () => {
     setSourceIdx(0)
     setAllFailed(false)
-    setReady(false)
     setActive(prev => (prev + 1) % HERO_VIDEOS.length)
   }
   useEffect(() => {
     setSourceIdx(0)
     setAllFailed(false)
-    setReady(false)
   }, [active])
   useEffect(() => {
     const el = videoRef.current
@@ -678,7 +679,6 @@ function FullHeroVideo() {
     el.muted = true
     el.defaultMuted = true
     el.playsInline = true
-    el.load()
     const p = el.play()
     if (p && typeof p.catch === 'function') p.catch(() => {})
   }, [active, sourceIdx, allFailed])
@@ -699,19 +699,10 @@ function FullHeroVideo() {
             playsInline
             autoPlay
             preload="auto"
-            onCanPlay={() => setReady(true)}
-            onPlaying={() => setReady(true)}
-            onWaiting={() => setReady(false)}
             onEnded={goNext}
             onError={handleVideoError}
-            className={`h-full w-full object-cover transition-opacity duration-300 ${ready ? 'opacity-100' : 'opacity-0'}`}
+            className="h-full w-full object-cover"
           />
-        )}
-        {!ready && !allFailed && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#091a30] text-white/85">
-            <span className="size-9 animate-spin rounded-full border-2 border-white/25 border-t-white" />
-            <span className="text-xs font-medium tracking-wide">Loading video…</span>
-          </div>
         )}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#091a30]/35 via-transparent to-[#091a30]/45" />
         {allFailed && (
