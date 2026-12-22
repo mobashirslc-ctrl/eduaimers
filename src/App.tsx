@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import {
   countries, subjects, intakes, levels, universities,
@@ -26,7 +26,6 @@ export type CareerRoleItem = {
   summary: string
 }
 export type Lang = 'en' | 'bn'
-
 const UI_COPY: Record<Lang, {
   findUni: string
   studentId: string
@@ -55,9 +54,7 @@ const UI_COPY: Record<Lang, {
     typePlaceholder: 'আপনার প্রশ্ন লিখুন...',
   },
 }
-
 const tx = (lang: Lang, en: string, bn: string) => (lang === 'bn' ? bn : en)
-
 const paths: Record<string, string> = {
   pause: 'M9 5v14m6-14v14',
   arrow: 'M4 12h15m-6-6 6 6-6 6', left: 'M20 12H5m6-6-6 6 6 6', chevron: 'm9 6 6 6-6 6', down: 'm6 9 6 6 6-6',
@@ -270,12 +267,12 @@ function Header({
   page,
   studentId,
   lang,
-  setLang,
+  onChangeLang,
 }: {
   page: string
   studentId: string | null
   lang: Lang
-  setLang: (l: Lang) => void
+  onChangeLang: (l: Lang) => void
 }) {
   const [open, setOpen] = useState(false), [tools, setTools] = useState(false)
   const toolMenu = useRef<HTMLDivElement>(null)
@@ -329,14 +326,14 @@ function Header({
           <div className="flex items-center rounded-full border border-white/25 bg-white/10 p-0.5 text-xs font-bold">
             <button
               type="button"
-              onClick={() => setLang('en')}
+              onClick={() => onChangeLang('en')}
               className={`rounded-full px-2.5 py-1 transition ${lang === 'en' ? 'bg-white text-[#0f2c59]' : 'text-white/85'}`}
             >
               Eng
             </button>
             <button
               type="button"
-              onClick={() => setLang('bn')}
+              onClick={() => onChangeLang('bn')}
               className={`rounded-full px-2.5 py-1 transition ${lang === 'bn' ? 'bg-white text-[#0f2c59]' : 'text-white/85'}`}
             >
               বাংলা
@@ -353,7 +350,7 @@ function Header({
         <div className="flex items-center gap-2 min-[1100px]:hidden">
           <button
             type="button"
-            onClick={() => setLang(lang === 'en' ? 'bn' : 'en')}
+            onClick={() => onChangeLang(lang === 'en' ? 'bn' : 'en')}
             className="rounded-full border border-white/30 bg-white/10 px-3 py-1.5 text-xs font-bold text-white"
           >
             {lang === 'en' ? 'বাংলা' : 'Eng'}
@@ -418,7 +415,7 @@ function Footer({ lang }: { lang: Lang }) {
     </footer>
   )
 }
-function BilingualLiveChat({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
+function BilingualLiveChat({ lang, onChangeLang }: { lang: Lang; onChangeLang: (l: Lang) => void }) {
   const [open, setOpen] = useState(false)
   const [msg, setMsg] = useState('')
   const [log, setLog] = useState<string[]>([])
@@ -447,8 +444,8 @@ function BilingualLiveChat({ lang, setLang }: { lang: Lang; setLang: (l: Lang) =
             <div className="rounded-xl border border-slate-200 bg-white p-3">
               <p className="mb-2 font-semibold text-slate-800">{t.chooseLang}</p>
               <div className="flex gap-2">
-                <button type="button" onClick={() => setLang('en')} className={`rounded-lg px-3 py-1.5 font-bold ${lang === 'en' ? 'bg-[#0f2c59] text-white' : 'border border-[#0f2c59] text-[#0f2c59]'}`}>English</button>
-                <button type="button" onClick={() => setLang('bn')} className={`rounded-lg px-3 py-1.5 font-bold ${lang === 'bn' ? 'bg-[#0f2c59] text-white' : 'border border-[#0f2c59] text-[#0f2c59]'}`}>বাংলা</button>
+                <button type="button" onClick={() => onChangeLang('en')} className={`rounded-lg px-3 py-1.5 font-bold ${lang === 'en' ? 'bg-[#0f2c59] text-white' : 'border border-[#0f2c59] text-[#0f2c59]'}`}>English</button>
+                <button type="button" onClick={() => onChangeLang('bn')} className={`rounded-lg px-3 py-1.5 font-bold ${lang === 'bn' ? 'bg-[#0f2c59] text-white' : 'border border-[#0f2c59] text-[#0f2c59]'}`}>বাংলা</button>
               </div>
             </div>
             {log.map((item, i) => (
@@ -558,7 +555,6 @@ function ToolIllustration({ kind }: { kind: 'roi' | 'bank' | 'moi' | 'ambassador
     </svg>
   )
 }
-
 function ServiceStripIcon({ kind }: { kind: string }) {
   const palette: Record<string, { bg: string; fg: string; path: string }> = {
     jobs: { bg: 'bg-[#e6f2ff]', fg: 'text-[#0f2c59]', path: 'M3 7h18v13H3zM8 7V4h8v3M3 12h18' },
@@ -578,7 +574,6 @@ function ServiceStripIcon({ kind }: { kind: string }) {
     </span>
   )
 }
-
 function FeaturedToolsSpotlight({
   studentId,
   onUnlock,
@@ -592,7 +587,6 @@ function FeaturedToolsSpotlight({
   const slideRail = (dir: -1 | 1) => {
     railRef.current?.scrollBy({ left: dir * 260, behavior: 'smooth' })
   }
-
   const topCards: {
     kind: 'roi' | 'bank' | 'moi' | 'ambassador'
     title: string
@@ -629,7 +623,6 @@ function FeaturedToolsSpotlight({
       onClick: () => onUnlock('ambassadors'),
     },
   ]
-
   const serviceStrip = [
     { kind: 'jobs', label: lang === 'bn' ? 'পার্ট-টাইম জব' : 'Part-Time Jobs', action: () => onUnlock('part-time') },
     { kind: 'ambassadors', label: lang === 'bn' ? 'অ্যাম্বাসেডরস' : 'Ambassadors', action: () => onUnlock('ambassadors') },
@@ -639,7 +632,6 @@ function FeaturedToolsSpotlight({
     { kind: 'interview', label: lang === 'bn' ? 'মক ইন্টারভিউ' : 'Mock Interview', action: () => go('mock-interview') },
     { kind: 'cgpa', label: lang === 'bn' ? 'CGPA ক্যালক' : 'CGPA Calc', action: () => go('calculator') },
   ]
-
   return (
     <section className="bg-[#f3f7fc] py-12 sm:py-14">
       <div className={wrap}>
@@ -648,7 +640,6 @@ function FeaturedToolsSpotlight({
             {lang === 'bn' ? 'সব সল্যুশন এক প্ল্যাটফর্মে' : 'All Study Solutions in One Place'}
           </h2>
         </SlideIn>
-
         <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {topCards.map((item, idx) => (
             <SlideIn key={item.title} delay={idx * 80} from="up">
@@ -665,7 +656,6 @@ function FeaturedToolsSpotlight({
             </SlideIn>
           ))}
         </div>
-
         <SlideIn delay={120} from="up">
           <div className="mt-12 flex items-center gap-4">
             <div className="h-px flex-1 bg-slate-200" />
@@ -675,7 +665,6 @@ function FeaturedToolsSpotlight({
             <div className="h-px flex-1 bg-slate-200" />
           </div>
         </SlideIn>
-
         <SlideIn delay={180} from="up">
           <div className="relative mt-6 flex items-center gap-2">
             <button
@@ -686,7 +675,6 @@ function FeaturedToolsSpotlight({
             >
               <Icon name="left" size={16} />
             </button>
-
             <div
               ref={railRef}
               className="flex flex-1 gap-4 overflow-x-auto scroll-smooth px-2 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -705,7 +693,6 @@ function FeaturedToolsSpotlight({
                 </button>
               ))}
             </div>
-
             <button
               type="button"
               onClick={() => slideRail(1)}
@@ -876,7 +863,6 @@ function SlideIn({
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const [shown, setShown] = useState(false)
-
   useEffect(() => {
     const el = ref.current
     if (!el) return
@@ -896,10 +882,8 @@ function SlideIn({
     io.observe(el)
     return () => io.disconnect()
   }, [])
-
   const hiddenShift =
     from === 'left' ? '-translate-x-7' : from === 'right' ? 'translate-x-7' : 'translate-y-7'
-
   return (
     <div
       ref={ref}
@@ -912,7 +896,6 @@ function SlideIn({
     </div>
   )
 }
-
 function ServicesWithStudentArt() {
   const serviceCards = [
     {
@@ -931,7 +914,6 @@ function ServicesWithStudentArt() {
       icon: 'plane',
     },
   ]
-
   return (
     <div className="grid items-end gap-6 lg:grid-cols-[1.35fr_0.65fr]">
       <div className="grid gap-4 sm:grid-cols-3">
@@ -947,7 +929,6 @@ function ServicesWithStudentArt() {
           </SlideIn>
         ))}
       </div>
-
       <SlideIn from="right" delay={140} className="relative flex flex-col items-center">
         <div className="relative w-full overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-b from-[#eaf4ff] to-white p-4 shadow-[0_12px_32px_rgba(15,44,89,0.08)]">
           <svg viewBox="0 0 220 190" className="mx-auto h-44 w-full" fill="none" aria-hidden="true">
@@ -967,7 +948,6 @@ function ServicesWithStudentArt() {
     </div>
   )
 }
-
 function EventsAnnouncements({ register }: { register: (title: string) => void }) {
   const announcements = [
     {
@@ -992,7 +972,6 @@ function EventsAnnouncements({ register }: { register: (title: string) => void }
       art: 'mou',
     },
   ]
-
   return (
     <div className="grid gap-5 md:grid-cols-3">
       {announcements.map((item, idx) => (
@@ -1038,7 +1017,6 @@ function EventsAnnouncements({ register }: { register: (title: string) => void }
     </div>
   )
 }
-
 function StudentPartnerTouchpoints({
   studentId,
   onUnlock,
@@ -1078,7 +1056,6 @@ function StudentPartnerTouchpoints({
       sketch: 'docs',
     },
   ]
-
   return (
     <div className="grid gap-5 md:grid-cols-2">
       {cards.map((item, idx) => (
@@ -1128,20 +1105,66 @@ function StudentPartnerTouchpoints({
     </div>
   )
 }
-function UspTrustSection() {
+const USP_BN: Record<string, { tag: string; title: string; desc: string }> = {
+  'Zero-Hidden-Charge': {
+    tag: 'স্বচ্ছ ফি',
+    title: 'কোনো লুকানো চার্জ নেই',
+    desc: 'ফাইলিংয়ের আগেই পরিষ্কার ফি—অপ্রত্যাশিত কনসালটেন্সি বা গোপন খরচ নেই।',
+  },
+  'Custom SOP + Red-Flag Audit': {
+    tag: 'ভিসা-রেডি',
+    title: 'কাস্টম SOP ও রেড-ফ্ল্যাগ অডিট',
+    desc: 'জমা দেওয়ার আগে SOP-এর পাশাপাশি ফান্ড, গ্যাপ ও রিফিউজাল ঝুঁকি যাচাই।',
+  },
+  'Real-Time Tracker': {
+    tag: 'লাইভ আপডেট',
+    title: 'রিয়েল-টাইম ট্র্যাকার',
+    desc: 'অফার লেটার, CAS/LOA, ফান্ড যাচাই ও ভিসা ধাপ এক জায়গায় দেখুন।',
+  },
+  'Study-to-PR & Plan B Backup': {
+    tag: 'ঝুঁকিমুক্ত',
+    title: 'স্টাডি-টু-PR ও প্ল্যান B ব্যাকআপ',
+    desc: 'পড়াশোনার পর কাজের পথের সাথে আগে থেকেই যাচাই করা বিকল্প ইনটেক/দেশ।',
+  },
+  'Parents Briefing': {
+    tag: 'পরিবারের আস্থা',
+    title: 'অভিভাবক ব্রিফিং',
+    desc: 'ফান্ডের নিরাপত্তা, সময়সূচি ও নিয়মকানুন নিয়ে শ্যামলী ও অনলাইন সেশন।',
+  },
+  'Post-Visa Support': {
+    tag: 'ল্যান্ডিং সাপোর্ট',
+    title: 'ভিসা-পরবর্তী সহায়তা',
+    desc: 'ফ্লাইটের আগের চেকলিস্ট, আবাসন টিপস, এয়ারপোর্ট গাইড ও শুরুর সেটেলমেন্ট।',
+  },
+}
+
+function UspTrustSection({ lang = 'en' }: { lang?: Lang }) {
   return (
-    <Section tinted id="usp-trust" tag="USP & Trust" title="Why students & parents choose Eduaimers" description="Zero-hidden-charge guidance with refusal-risk audits, real-time tracking, and post-visa support.">
+    <Section
+      tinted
+      id="usp-trust"
+      lang={lang}
+      tag="USP & Trust"
+      tagBn="কেন Eduaimers"
+      title="Why students & parents choose Eduaimers"
+      titleBn="কেন শিক্ষার্থী ও অভিভাবকরা Eduaimers বেছে নেন"
+      description="Zero-hidden-charge guidance with refusal-risk audits, real-time tracking, and post-visa support."
+      descriptionBn="রিফিউজাল-রিস্ক অডিট, লাইভ ট্র্যাকিং ও ভিসা-পরবর্তী সাপোর্টসহ জিরো-হিডেন-চার্জ গাইডেন্স।"
+    >
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {USP_ITEMS.map((item, i) => (
-          <article key={item.title} className={`${card} p-6 transition hover:-translate-y-1`}>
-            <div className="flex items-center justify-between gap-2">
-              <Glyph icon={item.icon} tone={i % 2 === 0 ? 'blue' : 'orange'} />
-              <Badge tone={i === 0 ? 'green' : 'blue'}>{item.tag}</Badge>
-            </div>
-            <h3 className="mt-4 text-xl font-bold text-ink">{item.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-copy">{item.desc}</p>
-          </article>
-        ))}
+        {USP_ITEMS.map((item, i) => {
+          const bn = USP_BN[item.title]
+          return (
+            <article key={item.title} className={`${card} p-6 transition hover:-translate-y-1`}>
+              <div className="flex items-center justify-between gap-2">
+                <Glyph icon={item.icon} tone={i % 2 === 0 ? 'blue' : 'orange'} />
+                <Badge tone={i === 0 ? 'green' : 'blue'}>{tx(lang, item.tag, bn?.tag || item.tag)}</Badge>
+              </div>
+              <h3 className="mt-4 text-xl font-bold text-ink">{tx(lang, item.title, bn?.title || item.title)}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-copy">{tx(lang, item.desc, bn?.desc || item.desc)}</p>
+            </article>
+          )
+        })}
       </div>
     </Section>
   )
@@ -1448,7 +1471,7 @@ function BankStatementCalculator({ lang = 'en', onBack }: { lang?: Lang; onBack?
   const totalRequired = tuition + livingTotal
   return (
     <>
-      <Intro tag="Inbound Tool" title="Bank Statement Calculator">Estimate yearly tuition, living buffer, and sponsor readiness before embassy filing.</Intro>
+      <Intro tag="Inbound Tool" title="Bank Statement Calculator" lang={lang} onBack={onBack}>Estimate yearly tuition, living buffer, and sponsor readiness before embassy filing.</Intro>
       <div className={`${wrap} grid gap-6 py-10 lg:grid-cols-[1.2fr_1fr]`}>
         <form onSubmit={e => { e.preventDefault(); setUnlocked(true) }} className={`${card} grid gap-4 p-6 sm:p-8`}>
           <Field label="Target Country"><Select value={country} onChange={setCountry} options={Object.keys(COUNTRY_FINANCE)} /></Field>
@@ -1479,7 +1502,7 @@ function MoiUniversityFinder({ lang = 'en', onBack }: { lang?: Lang; onBack?: ()
   const list = (universities as Uni[]).filter(u => (u.moi ?? u.ielts <= 6.5) && (!country || u.country === country) && `${u.name} ${u.city} ${u.country}`.toLowerCase().includes(query.toLowerCase()))
   return (
     <>
-      <Intro tag="Inbound Tool" title="MOI University Finder">Discover institutions that consider Medium of Instruction (MOI) certificates.</Intro>
+      <Intro tag="Inbound Tool" title="MOI University Finder" lang={lang} onBack={onBack}>Discover institutions that consider Medium of Instruction (MOI) certificates.</Intro>
       <div className={`${wrap} py-10`}>
         <div className={`${card} mb-6 grid gap-3 p-4 sm:grid-cols-2`}>
           <Select placeholder="All countries" value={country} onChange={setCountry} options={countries} />
@@ -1508,7 +1531,7 @@ function LivingCostVsEarning({ lang = 'en', onBack }: { lang?: Lang; onBack?: ()
   const netGap = monthlyEarning - cfg.livingMonthlyUsd
   return (
     <>
-      <Intro tag="Inbound Tool" title="Living Cost vs Job Earning">Compare realistic monthly expenses against part-time student wages.</Intro>
+      <Intro tag="Inbound Tool" title="Living Cost vs Job Earning" lang={lang} onBack={onBack}>Compare realistic monthly expenses against part-time student wages.</Intro>
       <div className={`${wrap} grid gap-6 py-10 lg:grid-cols-2`}>
         <div className={`${card} grid gap-4 p-6`}>
           <Field label="Destination"><Select value={country} onChange={setCountry} options={Object.keys(COUNTRY_FINANCE)} /></Field>
@@ -1531,7 +1554,7 @@ function MockInterviewBooking({ onConfirm, lang = 'en', onBack }: { onConfirm: (
   const [name, setName] = useState(''), [country, setCountry] = useState('UK'), [date, setDate] = useState(''), [slot, setSlot] = useState('2:30 PM')
   return (
     <>
-      <Intro tag="Inbound Tool" title="Expert Mock Interview">Practice credibility & visa interviews with senior Eduaimers counselors.</Intro>
+      <Intro tag="Inbound Tool" title="Expert Mock Interview" lang={lang} onBack={onBack}>Practice credibility & visa interviews with senior Eduaimers counselors.</Intro>
       <div className={`${wrap} max-w-2xl py-10`}>
         <form onSubmit={e => { e.preventDefault(); onConfirm(`Mock interview booked for ${name} (${country}) on ${niceDate(date)} at ${slot}.`) }} className={`${card} grid gap-4 p-6 sm:p-8`}>
           <Field label="Student Name"><input className={control} required value={name} onChange={e => setName(e.target.value)} /></Field>
@@ -1560,10 +1583,10 @@ function GatedGateNotice({ title, onLogin }: { title: string; onLogin: () => voi
     </div>
   )
 }
-function PartTimeDirectoryPage({ studentId, onLogin, onApply }: { studentId: string | null; onLogin: () => void; onApply: (role: string) => void }) {
+function PartTimeDirectoryPage({ studentId, onLogin, onApply, onBack }: { studentId: string | null; onLogin: () => void; onApply: (role: string) => void; onBack?: () => void }) {
   return (
     <>
-      <Intro tag="Student ID Directory" title="Nearby Part-Time Directory">Verified student-friendly roles near partner campuses.</Intro>
+      <Intro tag="Student ID Directory" title="Nearby Part-Time Directory" onBack={onBack}>Verified student-friendly roles near partner campuses.</Intro>
       {!studentId ? <GatedGateNotice title="Nearby Part-Time Directory" onLogin={onLogin} /> : (
         <div className={`${wrap} grid gap-4 py-10 md:grid-cols-2`}>
           {PART_TIME_JOBS.map(job => (
@@ -1582,10 +1605,10 @@ function PartTimeDirectoryPage({ studentId, onLogin, onApply }: { studentId: str
     </>
   )
 }
-function AmbassadorsPage({ studentId, onLogin, onConnect }: { studentId: string | null; onLogin: () => void; onConnect: (name: string) => void }) {
+function AmbassadorsPage({ studentId, onLogin, onConnect, onBack }: { studentId: string | null; onLogin: () => void; onConnect: (name: string) => void; onBack?: () => void }) {
   return (
     <>
-      <Intro tag="Student ID Network" title="Eduaimers Global Ambassadors">Peer insights on housing, budgeting, and settling in.</Intro>
+      <Intro tag="Student ID Network" title="Eduaimers Global Ambassadors" onBack={onBack}>Peer insights on housing, budgeting, and settling in.</Intro>
       {!studentId ? <GatedGateNotice title="Eduaimers Global Ambassadors" onLogin={onLogin} /> : (
         <div className={`${wrap} grid gap-5 py-10 md:grid-cols-3`}>
           {AMBASSADORS.map(m => (
@@ -1635,30 +1658,39 @@ function Home({
       >
         <SlideIn from="up"><Marquee items={unis} /></SlideIn>
       </Section>
-      <Section tinted tag="Student toolkit" title="Smarter tools for your next step" description="Calculate bank statements, check MOI eligibility, compare living vs earning, or run a free assessment.">
+      <Section
+        tinted
+        lang={lang}
+        tag="Student toolkit"
+        tagBn="স্টুডেন্ট টুলকিট"
+        title="Smarter tools for your next step"
+        titleBn="পরবর্তী ধাপের জন্য স্মার্ট টুলস"
+        description="Calculate bank statements, check MOI eligibility, compare living vs earning, or run a free assessment."
+        descriptionBn="ব্যাংক স্টেটমেন্ট হিসাব করুন, MOI যাচাই করুন, লিভিং বনাম আয় দেখুন বা ফ্রি অ্যাসেসমেন্ট দিন।"
+      >
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {[
-            ['CGPA Calculator', 'Convert your grades and see your academic score across popular grading scales.', 'calc', 'calculator'],
-            ['Bank Statement Calculator', 'Estimate tuition, living buffer, and sponsor readiness before embassy filing.', 'shield', 'bank-calculator'],
-            ['MOI University Finder', 'Find institutions that consider Medium of Instruction certificates.', 'globe', 'moi-finder'],
-            ['Living Cost vs Job Earning', 'Compare monthly expenses against legal part-time student wages.', 'award', 'living-cost'],
-            ['Expert Mock Interview', 'Practice credibility & visa interviews with senior counselors.', 'calendar', 'mock-interview'],
-            ['Find Your Best University', 'Get a shortlist based on your grades, budget and study preferences.', 'sparkle', 'assessment'],
-          ].map(([title, copy, icon, url], i) => (
+            ['CGPA Calculator', 'CGPA ক্যালকুলেটর', 'Convert your grades and see your academic score across popular grading scales.', 'গ্রেড কনভার্ট করে স্কেল অনুযায়ী একাডেমিক স্কোর দেখুন।', 'calc', 'calculator'],
+            ['Bank Statement Calculator', 'ব্যাংক স্টেটমেন্ট ক্যালকুলেটর', 'Estimate tuition, living buffer, and sponsor readiness before embassy filing.', 'ফাইলিংয়ের আগে টিউশন, লিভিং বাফার ও স্পন্সর প্রস্তুতি হিসাব করুন।', 'shield', 'bank-calculator'],
+            ['MOI University Finder', 'MOI ইউনিভার্সিটি ফাইন্ডার', 'Find institutions that consider Medium of Instruction certificates.', 'MOI সার্টিফিকেট গ্রহণকারী ইউনিভার্সিটি খুঁজুন।', 'globe', 'moi-finder'],
+            ['Living Cost vs Job Earning', 'লিভিং বনাম জব আর্নিং', 'Compare monthly expenses against legal part-time student wages.', 'মাসিক খরচের সাথে বৈধ পার্ট-টাইম আয়ের তুলনা করুন।', 'award', 'living-cost'],
+            ['Expert Mock Interview', 'এক্সপার্ট মক ইন্টারভিউ', 'Practice credibility & visa interviews with senior counselors.', 'সিনিয়র কাউন্সেলরদের সাথে ভিসা ও ক্রেডিবিলিটি প্র্যাকটিস করুন।', 'calendar', 'mock-interview'],
+            ['Find Your Best University', 'সেরা ইউনিভার্সিটি খুঁজুন', 'Get a shortlist based on your grades, budget and study preferences.', 'রেজাল্ট, বাজেট ও পছন্দের ভিত্তিতে শর্টলিস্ট পান।', 'sparkle', 'assessment'],
+          ].map(([title, titleBn, copy, copyBn, icon, url], i) => (
             <SlideIn key={title} delay={(i % 3) * 70} from="up">
               <article className={`${card} relative h-full overflow-hidden p-6`}>
                 <div className="relative">
                   <Glyph icon={icon} tone={i % 2 ? 'orange' : 'blue'} />
-                  <h3 className="mt-4 text-xl font-bold text-ink">{title}</h3>
-                  <p className="mt-2 mb-5 text-sm text-copy">{copy}</p>
-                  <Button to={url} look="outline" icon="arrow">Try Now</Button>
+                  <h3 className="mt-4 text-xl font-bold text-ink">{tx(lang, title, titleBn)}</h3>
+                  <p className="mt-2 mb-5 text-sm text-copy">{tx(lang, copy, copyBn)}</p>
+                  <Button to={url} look="outline" icon="arrow">{tx(lang, 'Try Now', 'এখনই দেখুন')}</Button>
                 </div>
               </article>
             </SlideIn>
           ))}
         </div>
       </Section>
-      <UspTrustSection />
+      <UspTrustSection lang={lang} />
       <GatedStudentPerks studentId={studentId} onUnlock={onUnlock} lang={lang} />
       <Section tinted tag="Explore the world" title="Where would you like to study?" description="Get to know popular destinations and find the right fit for you.">
         <SlideIn from="up"><Destinations choose={choose} /></SlideIn>
@@ -1785,7 +1817,7 @@ function UniversityCard({ u, a, suggested = false, saved = false, onSave }: { u:
     </article>
   )
 }
-function Directory({ unis, suggested = false, a, saved, onSave, edit, initialCountry }: { unis: Uni[]; suggested?: boolean; a: Answers; saved: string[]; onSave: (id: string) => void; edit: (step: number) => void; initialCountry: string }) {
+function Directory({ unis, suggested = false, a, saved, onSave, edit, initialCountry, onBack }: { unis: Uni[]; suggested?: boolean; a: Answers; saved: string[]; onSave: (id: string) => void; edit: (step: number) => void; initialCountry: string; onBack?: () => void }) {
   const [query, setQuery] = useState(''), [sort, setSort] = useState(suggested ? 'Best match' : 'Name A–Z'), [country, setCountry] = useState(initialCountry), [level, setLevel] = useState(''), [subject, setSubject] = useState(''), [intake, setIntake] = useState(''), [cap, setCap] = useState(30000), [scholar, setScholar] = useState(false), [page, setPage] = useState(1)
   const update = (setter: (v: string) => void) => (v: string) => { setter(v); setPage(1) }
   const list = unis.filter(u => (!country || u.country === country) && (!level || u.levels.includes(level)) && (!subject || u.subjects.includes(subject)) && (!intake || u.intakes.includes(intake)) && u.fee <= cap && (!scholar || u.scholarship) && `${u.name} ${u.city} ${u.country} ${u.subjects.join(' ')}`.toLowerCase().includes(query.toLowerCase())).sort((x, y) => sort === 'Tuition: low to high' ? x.fee - y.fee : sort === 'Best match' ? score(y, a) - score(x, a) : x.name.localeCompare(y.name))
@@ -1794,7 +1826,7 @@ function Directory({ unis, suggested = false, a, saved, onSave, edit, initialCou
   const reset = () => { setQuery(''); setCountry(''); setLevel(''); setSubject(''); setIntake(''); setCap(30000); setScholar(false); setPage(1) }
   return (
     <>
-      <Intro tag={suggested ? 'Your personalised shortlist' : 'Explore universities'} title={suggested ? 'Suggested Universities' : 'Find your university'}>
+      <Intro tag={suggested ? 'Your personalised shortlist' : 'Explore universities'} title={suggested ? 'Suggested Universities' : 'Find your university'} onBack={onBack}>
         {suggested ? 'Compare universities ranked against your study preferences.' : 'Search and compare partner institutions, courses, intakes, and tuition.'}
       </Intro>
       <div className={`${wrap} py-8`}>
@@ -1842,7 +1874,7 @@ function Tabs({ items, value, onChange, label }: { items: string[]; value: strin
     </div>
   )
 }
-function Detail({ u, a, apply }: { u: Uni; a: Answers; apply: (u: Uni, course: string) => void }) {
+function Detail({ u, a, apply, onBack }: { u: Uni; a: Answers; apply: (u: Uni, course: string) => void; onBack?: () => void }) {
   const items = ['Overview', 'Requirements', 'Courses', 'Intakes', 'Tuition and Scholarships']
   const [tab, setTab] = useState(items[0])
   const courses = u.levels.flatMap(l => u.subjects.map(s => courseName(s, l)))
@@ -1851,7 +1883,7 @@ function Detail({ u, a, apply }: { u: Uni; a: Answers; apply: (u: Uni, course: s
   const g = grade4(a), english = !!(a.test && a.test !== 'None' && a.english), ok = g !== null && g >= u.gpa && english && Number(a.english) >= englishNeed(u, a.test)
   return (
     <>
-      <Intro tag="University profile" title={u.name}>
+      <Intro tag="University profile" title={u.name} onBack={onBack}>
         <div className="flex flex-wrap items-center gap-3">
           <Crest u={u} />
           <span className="flex items-center gap-1.5"><Icon name="pin" size={17} />{u.city}, {u.country}</span>
@@ -1879,13 +1911,13 @@ function Detail({ u, a, apply }: { u: Uni; a: Answers; apply: (u: Uni, course: s
   )
 }
 const times = ['10:00 AM', '11:30 AM', '1:00 PM', '2:30 PM', '4:00 PM']
-function Office({ u, course, a, old, confirm }: { u: Uni; course: string; a: Answers; old: Booking | null; confirm: (b: Booking) => void }) {
+function Office({ u, course, a, old, confirm, onBack }: { u: Uni; course: string; a: Answers; old: Booking | null; confirm: (b: Booking) => void; onBack?: () => void }) {
   const [office, setOffice] = useState(old?.office || offices[0].name), [date, setDate] = useState(old?.date || ''), [time, setTime] = useState(old?.time || ''), [phone, setPhone] = useState(old?.phone || a.phone || '')
   const loc = offices.find(o => o.name === office) || offices[0]
   const closed = date && [5, 6].includes(new Date(`${date}T12:00`).getDay())
   return (
     <>
-      <Intro tag="Application next step" title="Visit Our Office to Complete Your Application">Book a counselling slot or visit our Shyamoli office.</Intro>
+      <Intro tag="Application next step" title="Visit Our Office to Complete Your Application" onBack={onBack}>Book a counselling slot or visit our Shyamoli office.</Intro>
       <div className={`${wrap} grid gap-5 py-8 lg:grid-cols-2`}>
         <form className={`${card} grid gap-4 p-5 sm:p-7`} onSubmit={e => { e.preventDefault(); if (date && time && !closed) confirm({ uni: u.id, course, office, date, time, phone }) }}>
           <h2 className="text-2xl font-bold text-ink">{u.name} · {course}</h2>
@@ -1923,13 +1955,13 @@ function Empty({ title, to, action }: { title: string; to: string; action: strin
   return <div className={`${wrap} min-h-[45vh] py-10`}><div className={`${card} grid justify-items-start gap-4 p-6`}><h1 className="text-3xl font-bold text-ink">{title}</h1><Button to={to} icon="arrow">{action}</Button></div></div>
 }
 type GradeRow = { id: number; subject: string; credit: string; grade: string; semester: string }
-function Calculator({ useResult }: { useResult: (g: string, s: string) => void }) {
+function Calculator({ useResult, onBack }: { useResult: (g: string, s: string) => void; onBack?: () => void }) {
   const [scale, setScale] = useState('4.0'), [rows, setRows] = useState<GradeRow[]>([{ id: 1, subject: '', credit: '3', grade: '', semester: '1' }]), [result, setResult] = useState<number | null>(null)
   const max = scaleMax(scale)
   const calc = (e: FormEvent) => { e.preventDefault(); const credits = rows.reduce((s, r) => s + Number(r.credit), 0); if (credits > 0) setResult(rows.reduce((s, r) => s + Number(r.credit) * Number(r.grade), 0) / credits) }
   return (
     <>
-      <Intro tag="Student tools" title="CGPA Calculator">Calculate your credit-weighted GPA.</Intro>
+      <Intro tag="Student tools" title="CGPA Calculator" onBack={onBack}>Calculate your credit-weighted GPA.</Intro>
       <div className={`${wrap} grid gap-5 py-8 lg:grid-cols-[1.6fr_1fr]`}>
         <form onSubmit={calc} className={`${card} grid gap-4 p-6`}>
           <Field label="Grading scale"><Select value={scale} options={scales} onChange={v => { setScale(v); setResult(null) }} /></Field>
@@ -1955,12 +1987,12 @@ function Calculator({ useResult }: { useResult: (g: string, s: string) => void }
   )
 }
 type Profile = { name: string; email: string; phone: string }
-function Dashboard({ a, b, saved, onSave, profile, selected, completed, studentId }: { a: Answers; b: Booking | null; saved: string[]; onSave: (id: string) => void; profile: Profile; selected: { uni: string; course: string } | null; completed: boolean; studentId: string | null }) {
+function Dashboard({ a, b, saved, onSave, profile, selected, completed, studentId, onBack }: { a: Answers; b: Booking | null; saved: string[]; onSave: (id: string) => void; profile: Profile; selected: { uni: string; course: string } | null; completed: boolean; studentId: string | null; onBack?: () => void }) {
   const u = universities.find(u => u.id === (b?.uni || selected?.uni))
   const status = b ? 2 : selected ? 1 : completed ? 0 : -1
   return (
     <>
-      <Intro tag="Student portal" title={`Welcome${profile.name || a.name ? `, ${firstName(profile.name || a.name || '')}` : ''}`}>
+      <Intro tag="Student portal" title={`Welcome${profile.name || a.name ? `, ${firstName(profile.name || a.name || '')}` : ''}`} onBack={onBack}>
         {studentId ? `Student ID: ${studentId} · ` : ''}Track your shortlist, applications, and counselling slots.
       </Intro>
       <div className={`${wrap} grid gap-5 py-8`}>
@@ -1996,11 +2028,11 @@ function Auth({ signUp = false, login }: { signUp?: boolean; login: (p: Profile)
     </div>
   )
 }
-function Contact({ partner = false, chat }: { partner?: boolean; chat: () => void }) {
+function Contact({ partner = false, chat, onBack }: { partner?: boolean; chat: () => void; onBack?: () => void }) {
   const [sent, setSent] = useState(false)
   return (
     <>
-      <Intro tag="We’re here to help" title={partner ? 'Become an Eduaimers partner' : 'Contact Eduaimers'}>Visit our Shyamoli, Dhaka office or send an enquiry.</Intro>
+      <Intro tag="We’re here to help" title={partner ? 'Become an Eduaimers partner' : 'Contact Eduaimers'} onBack={onBack}>Visit our Shyamoli, Dhaka office or send an enquiry.</Intro>
       <div className={`${wrap} grid gap-5 py-8 lg:grid-cols-2`}>
         <div className="grid gap-4">{offices.map(o => <article key={o.name} className={`${card} p-5`}><h2 className="text-xl font-bold text-ink">{o.name}</h2><p className="mt-1 text-sm text-copy">{o.address} · {o.hours}</p></article>)}</div>
         <form onSubmit={e => { e.preventDefault(); setSent(true); e.currentTarget.reset() }} className={`${card} grid gap-4 p-6`}>
@@ -2027,7 +2059,43 @@ function Modal({ title, close, children }: { title: string; close: () => void; c
 const readRoute = () => window.location.hash.replace(/^#\/?/, '').replace(/\/$/, '') || 'home'
 export default function App() {
   const [route, setRoute] = useState(readRoute)
-  const [lang, setLang] = useState<Lang>('en')
+  const [lang, setLang] = useState<Lang>(() => {
+    const saved = localStorage.getItem('eduaimers_lang')
+    return saved === 'bn' ? 'bn' : 'en'
+  })
+const triggerGoogleTranslate = useCallback((targetLang: Lang) => {
+    const value = targetLang === 'bn' ? '/en/bn' : '/en/en'
+    const host = window.location.hostname
+
+    document.cookie = `googtrans=${value}; path=/`
+    document.cookie = `googtrans=${value}; domain=${host}; path=/`
+    if (host.includes('.')) {
+      const rootDomain = host.split('.').slice(-2).join('.')
+      document.cookie = `googtrans=${value}; domain=.${rootDomain}; path=/`
+    }
+
+    const select = document.querySelector('.goog-te-combo') as HTMLSelectElement | null
+    if (select) {
+      select.value = targetLang
+      select.dispatchEvent(new Event('change', { bubbles: true }))
+    }
+
+    window.setTimeout(() => {
+      const isTranslated =
+        document.documentElement.classList.contains('translated-ltr') ||
+        document.documentElement.classList.contains('translated-rtl')
+      if ((targetLang === 'bn' && !isTranslated) || (targetLang === 'en' && isTranslated)) {
+        window.location.reload()
+      }
+    }, 600)
+  }, [])
+
+  const changeLanguage = useCallback((nextLang: Lang) => {
+    setLang(nextLang)
+    localStorage.setItem('eduaimers_lang', nextLang)
+    document.body.dataset.lang = nextLang
+    triggerGoogleTranslate(nextLang)
+  }, [triggerGoogleTranslate])
   const [unis, setUnis] = useState<Uni[]>(universities as Uni[])
   const [stories, setStories] = useState<SuccessStoryItem[]>(DEFAULT_SUCCESS_STORIES)
   const [ytVideos, setYtVideos] = useState<YouTubeChannelVideo[]>(DEFAULT_YT_VIDEOS)
@@ -2046,26 +2114,24 @@ export default function App() {
   const updateSuccessStoryPhoto = (id: string, photo: string) => setStories(prev => prev.map(s => (s.id === id ? { ...s, photo } : s)))
   const setYouTubeChannelVideos = (videos: YouTubeChannelVideo[]) => setYtVideos(videos)
   void addUniversityWithLogo; void updateSuccessStoryPhoto; void setYouTubeChannelVideos
-const [routeHistory, setRouteHistory] = useState<string[]>(['home'])
-
-const goBack = () => {
-  const currentStack = routeHistory.length > 1 ? routeHistory.slice(0, -1) : ['home']
-  const targetRoute = currentStack[currentStack.length - 1] || 'home'
-  setRouteHistory(currentStack)
-  window.location.hash = link(targetRoute)
-}
-
-useEffect(() => {
-  const move = () => {
-    const current = readRoute()
-    setRoute(current)
-    setRouteHistory(prev => (prev[prev.length - 1] === current ? prev : [...prev.slice(-19), current]))
-    setModal(null)
-    window.scrollTo(0, 0)
+  const [routeHistory, setRouteHistory] = useState<string[]>(['home'])
+  const goBack = () => {
+    const currentStack = routeHistory.length > 1 ? routeHistory.slice(0, -1) : ['home']
+    const targetRoute = currentStack[currentStack.length - 1] || 'home'
+    setRouteHistory(currentStack)
+    window.location.hash = link(targetRoute)
   }
-  window.addEventListener('hashchange', move)
-  return () => window.removeEventListener('hashchange', move)
-}, [])
+  useEffect(() => {
+    const move = () => {
+      const current = readRoute()
+      setRoute(current)
+      setRouteHistory(prev => (prev[prev.length - 1] === current ? prev : [...prev.slice(-19), current]))
+      setModal(null)
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener('hashchange', move)
+    return () => window.removeEventListener('hashchange', move)
+  }, [])
   const [page, id] = route.split('/')
   const activeUni = unis.find(u => u.id === (page === 'university' ? id : selected?.uni))
   const save = (uid: string) => setSaved(prev => prev.includes(uid) ? prev.filter(p => p !== uid) : [...prev, uid])
@@ -2101,10 +2167,18 @@ useEffect(() => {
       content = activeUni ? <Detail key={id} onBack={goBack} u={activeUni} a={a} apply={(u, course) => { setSelected({ uni: u.id, course }); go('office') }} /> : <Empty title="University not found" to="universities" action="Browse universities" />; break
     case 'office':
       content = activeUni && selected ? <Office onBack={goBack} u={activeUni} course={selected.course} a={{ ...a, phone: profile.phone || a.phone }} old={booking} confirm={b => { setBooking(b); go('confirmation') }} /> : <Empty title="Select a university first" to="universities" action="Browse universities" />; break
+    case 'confirmation':
+      content = <Confirmation b={booking} />; break
+    case 'assessment':
+      content = <Assessment a={a} setA={setA} start={step} onFinish={() => { setCompleted(true); setStep(null); go('suggested') }} />; break
     case 'calculator':
       content = <Calculator onBack={goBack} useResult={(grade, scale) => { setA({ ...a, grade, scale }); go('assessment') }} />; break
     case 'dashboard':
       content = <Dashboard onBack={goBack} a={a} b={booking} saved={saved} onSave={save} profile={profile} selected={selected} completed={completed} studentId={studentId} />; break
+    case 'login':
+      content = <Auth login={handleLogin} />; break
+    case 'signup':
+      content = <Auth signUp login={handleLogin} />; break
     case 'contact':
     case 'partner':
       content = <Contact key={page} onBack={goBack} partner={page === 'partner'} chat={() => setModal({ kind: 'chat', title: 'Chat with Eduaimers' })} />; break
@@ -2117,14 +2191,16 @@ useEffect(() => {
     case 'careers':
       content = <><Intro tag="Careers at Eduaimers" title="Join our team" onBack={goBack}>House-12, 2nd Floor, Ring Road, Shyamoli, Dhaka-1207.</Intro><CareerSection onApply={role => setModal({ kind: 'event', title: `Career Application: ${role}` })} /></>; break
     case 'about':
-      content = <><Intro tag="Our story" title="About Eduaimers" onBack={goBack}>Pathway to right goals…</Intro>...</>; break
+      content = <><Intro tag="Our story" title="About Eduaimers" onBack={goBack}>Pathway to right goals…</Intro><div className={`${wrap} py-9`}><UspTrustSection /></div></>; break
+    default:
+      content = <Home unis={unis} stories={stories} ytVideos={ytVideos} onMatch={v => { setA({ ...a, ...v }); go('suggested') }} choose={v => { setCountry(v); go('universities') }} register={title => setModal({ kind: 'event', title })} partner={() => go('partner')} studentId={studentId} onUnlock={handleUnlock} lang={lang} />
   }
   return (
     <>
-      <Header page={page} studentId={studentId} lang={lang} setLang={setLang} />
+      <Header page={page} studentId={studentId} lang={lang} onChangeLang={changeLanguage} />
       <main className="min-h-[65vh]">{content}</main>
       <Footer lang={lang} />
-      <BilingualLiveChat lang={lang} setLang={setLang} />
+      <BilingualLiveChat lang={lang} onChangeLang={changeLanguage} />
       {modal && (
         <Modal title={modal.title} close={() => setModal(null)}>
           <p className="text-sm text-copy">

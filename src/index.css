@@ -44,6 +44,23 @@
     outline-offset: 2px;
   }
 
+  /* Google Translate টপ বার লুকানো ও পেজ ফিক্স */
+  .goog-te-banner-frame.skiptranslate,
+  .goog-te-gadget-icon,
+  #goog-gt-tt,
+  .goog-tooltip,
+  .goog-tooltip:hover {
+    display: none !important;
+  }
+  body {
+    top: 0px !important;
+    position: static !important;
+  }
+  .goog-text-highlight {
+    background-color: transparent !important;
+    box-shadow: none !important;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -54,4 +71,4 @@
       transition-duration: 0.01ms !important;
     }
   }
-}s
+}
